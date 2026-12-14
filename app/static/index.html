@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<title>星镜 AstroLens · 天文观测台</title>
+<link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-map" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18"/></symbol>
+  <symbol id="i-decode" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></symbol>
+  <symbol id="i-night" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-events" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9 9-5-5z"/><path d="M6 6l3 3"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M16 4v3h3M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
+  <symbol id="i-red" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+</defs></svg>
+
+<div class="app">
+
+  <!-- ======================================================= left rail -->
+  <aside class="rail">
+    <div class="logo"><div class="mark"></div><b>星镜</b></div>
+    <nav id="rail">
+      <button data-v="chart" class="on" title="星图"><svg><use href="#i-map"/></svg>星图</button>
+      <button data-v="decode" title="照片解码"><svg><use href="#i-decode"/></svg>解码</button>
+      <button data-v="library" title="作品库"><svg><use href="#i-lib"/></svg>作品</button>
+      <button data-v="tonight" title="今晚"><svg><use href="#i-night"/></svg>今晚</button>
+      <button data-v="events" title="天象日历"><svg><use href="#i-events"/></svg>天象</button>
+      <button data-v="tools" title="观测工具"><svg><use href="#i-tools"/></svg>工具</button>
+      <button data-v="log" title="观测日志"><svg><use href="#i-log"/></svg>日志</button>
+    </nav>
+    <div class="foot">
+      <button data-v="settings" title="设置"><svg><use href="#i-set"/></svg>设置</button>
+    </div>
+  </aside>
+
+  <!-- =========================================================== main -->
+  <div class="main">
+    <header class="top">
+      <div class="where">
+        <span class="pin">◈</span>
+        <b id="topSite">—</b>
+        <span class="dim small" id="topCoords"></span>
+      </div>
+      <div class="chips" id="topChips"></div>
+      <button class="iconbtn" id="btnNight" title="红灯模式（夜间观测）"><svg><use href="#i-red"/></svg></button>
+      <button class="iconbtn" id="btnLogout2" title="退出登录" style="display:none">⎋</button>
+    </header>
+
+    <!-- ==================================================== 星图 -->
+    <section class="view on flush" id="v-chart">
+      <div class="mapwrap">
+        <canvas id="skycanvas"></canvas>
+
+        <div class="maplayer map-top">
+          <div style="position:relative">
+            <div class="map-search">
+              <svg><use href="#i-search"/></svg>
+              <input id="skySearch" placeholder="搜索天体 / 星座 / M42" autocomplete="off">
+            </div>
+            <div class="suggest" id="skySuggest" style="display:none"></div>
+          </div>
+          <div class="timectl">
+            <button id="tEq" class="on">赤道</button>
+            <button id="tAlt">地平</button>
+          </div>
+          <div class="timectl">
+            <button data-t="-3600">−1h</button>
+            <button data-t="-600" class="t-narrow">−10m</button>
+            <button id="tNow" class="on">此刻</button>
+            <button data-t="600" class="t-narrow">+10m</button>
+            <button data-t="3600">+1h</button>
+            <button id="tLive">跟随</button>
+          </div>
+        </div>
+
+        <div class="map-tools">
+          <button class="iconbtn" id="mapZoomIn" title="放大"><svg><use href="#i-plus"/></svg></button>
+          <button class="iconbtn" id="mapZoomOut" title="缩小"><svg><use href="#i-minus"/></svg></button>
+          <button class="iconbtn" id="mapReset" title="回到原点"><svg><use href="#i-reset"/></svg></button>
+          <button class="iconbtn" id="mapNow" title="定位到当前可见天区"><svg><use href="#i-target"/></svg></button>
+          <button class="iconbtn" id="mapFull" title="全屏"><svg><use href="#i-expand"/></svg></button>
+          <button class="iconbtn" id="btnFraming" title="构图与巡天底图"><svg><use href="#i-target"/></svg></button>
+        </div>
+
+        <div class="readout num" id="mapReadout"></div>
+
+        <div class="layerbox" id="layerBox">
+          <div class="lh" id="layerToggle">图层与显示 <span class="spacer"></span>▾</div>
+          <div class="lb">
+            <label><input type="checkbox" id="L_lines" checked> 星座连线</label>
+            <label><input type="checkbox" id="L_cnames" checked> 星座名</label>
+            <label><input type="checkbox" id="L_starnames" checked> 恒星名</label>
+            <label><input type="checkbox" id="L_dso" checked> 深空天体</label>
+            <label><input type="checkbox" id="L_dsonames" checked> 天体编号</label>
+            <label><input type="checkbox" id="L_mw" checked> 银河</label>
+            <label><input type="checkbox" id="L_planets" checked> 日月行星</label>
+            <label><input type="checkbox" id="L_grid"> 赤道坐标网</label>
+            <label><input type="checkbox" id="L_horizon" checked> 地平线</label>
+            <label><input type="checkbox" id="L_frame"> 设备取景框</label>
+            <div class="rng"><span>极限星等</span>
+              <input type="range" id="L_mag" min="3" max="12" step="0.5" value="6.5" style="flex:1">
+              <span class="num" id="L_magv">6.5</span></div>
+            <div class="rng"><span>取景框</span>
+              <select id="L_equip" style="flex:1;padding:3px 22px 3px 6px;font-size:11px"></select></div>
+            <details id="framingControls" class="framing-controls">
+              <summary>构图与巡天底图</summary>
+              <div class="field"><label class="f">巡天底图</label><select id="surveySource"><option value="none">本地星图</option><option value="dss2_color">DSS2 彩色</option><option value="dss2_red">DSS2 红波段</option></select></div>
+              <label><input type="checkbox" id="surveyOffline"> 仅使用已缓存底图</label>
+              <button class="btn sm" id="btnSurveyRetry">重新读取底图</button>
+              <p class="small muted" id="surveyStatus" aria-live="polite">本地星图</p>
+              <div class="hr"></div>
+              <div class="field"><label class="f">保存到拍摄计划</label><select id="frmPlan"><option value="">选择计划以保存</option></select></div>
+              <div class="framing-fields">
+                <div><label class="f" for="frmRa">中心赤经 °</label><input id="frmRa" type="number" min="0" max="360" step="0.000001" value="83.82"></div>
+                <div><label class="f" for="frmDec">中心赤纬 °</label><input id="frmDec" type="number" min="-90" max="90" step="0.000001" value="-5.39"></div>
+                <div><label class="f" for="frmAngle">位置角 °</label><input id="frmAngle" type="number" min="-360" max="360" value="0"></div>
+                <div><label class="f" for="frmOverlap">重叠 %</label><input id="frmOverlap" type="number" min="0" max="50" value="15"></div>
+                <div><label class="f" for="frmRows">行数 1–4</label><input id="frmRows" type="number" min="1" max="4" value="1"></div>
+                <div><label class="f" for="frmCols">列数 1–4</label><input id="frmCols" type="number" min="1" max="4" value="1"></div>
+              </div>
+              <div class="row" style="margin-top:9px"><button class="btn sm" id="btnFrameCenter">取星图中心</button><button class="btn sm" id="btnFramePreview">预览构图</button></div>
+              <div class="row" style="margin-top:8px"><button class="btn sm primary" id="btnFrameSave">保存构图</button><button class="btn sm ghost" id="btnFrameClear">清除预览</button></div>
+              <p class="small muted" id="frmStatus" aria-live="polite">先选择设备或已有计划，再预览。位置角从北向东计；最多 4×4 面板，对角跨度不超过 30°。</p>
+              <a class="small" id="frmExport" style="display:none" download>导出面板坐标 CSV</a>
+            </details>
+          </div>
+        </div>
+
+        <div class="info" id="skyInfo">
+          <div class="ih"><b id="siName">—</b><span class="x" id="siClose">×</span></div>
+          <div class="ib" id="siBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 解码 -->
+    <section class="view" id="v-decode">
+      <div class="wrap">
+        <div class="head">
+          <div>
+            <div class="lbl">Plate solving</div>
+            <h1>照片解码</h1>
+            <p>上传一张夜空照片，星镜会做板解算定位、匹配星表、生成标注图，并给出一份成像质量诊断。</p>
+          </div>
+        </div>
+
+        <div id="catalogWarn" class="hint" style="display:none;margin-bottom:14px"></div>
+        <div class="hint" style="margin-bottom:14px"><span id="captureSummary">使用当前观测地点与设备</span>
+          <button class="btn sm" id="btnClearPlan" style="display:none">退出本次计划</button></div>
+        <div class="field" id="capturePanelWrap" style="display:none"><label class="f" for="capturePanel">本次拍摄的马赛克面板</label><select id="capturePanel"></select></div>
+
+        <div class="panel">
+          <div class="pb">
+            <div class="drop" id="drop">
+              <div class="mk">✧</div>
+              <h3>把照片拖到这里，或点击选择</h3>
+              <p>支持 FITS / JPEG / PNG / TIFF · 单文件最大 <span id="maxmb">200</span> MB</p>
+            </div>
+            <input type="file" id="file" style="display:none" accept=".fits,.fit,.fts,.jpg,.jpeg,.png,.tif,.tiff,.webp,.bmp">
+            <details id="hintDetails">
+              <summary>可选：给它一点提示（能显著提高小视场照片的成功率）</summary>
+              <div class="grid g3" style="margin-top:10px">
+                <div class="field" style="margin:0">
+                  <label class="f">拍摄目标</label>
+                  <input id="fTarget" placeholder="如 M42 / NGC 7000" autocomplete="off">
+                  <div id="targetSuggest" class="small muted" style="margin-top:4px"></div>
+                </div>
+                <div class="field" style="margin:0">
+                  <label class="f">视场宽度（度，可留空）</label>
+                  <input id="fFov" type="number" step="0.01" placeholder="Seestar S50 ≈ 1.29">
+                </div>
+                <div class="field" style="margin:0">
+                  <label class="f">或直接给坐标</label>
+                  <div class="row"><input id="fRa" placeholder="赤经 度" style="flex:1">
+                    <input id="fDec" placeholder="赤纬 度" style="flex:1"></div>
+                </div>
+              </div>
+            </details>
+            <div class="row" style="margin-top:14px">
+              <button class="btn primary" id="btnGo" disabled>开始解码</button>
+              <span class="small muted" id="fileInfo"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="progressPanel" style="display:none">
+          <div class="pb">
+            <div class="row"><b id="pTitle">正在处理…</b><span class="spacer"></span>
+              <span class="small muted num" id="pElapsed"></span></div>
+            <div class="bar" style="margin-top:10px"><i id="pBar"></i></div>
+            <div class="steps" id="pSteps"></div>
+            <button class="btn" id="btnRetryJob" style="display:none;margin-top:12px">重新处理</button>
+          </div>
+        </div>
+
+        <div id="resultArea"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 作品库 -->
+    <section class="view" id="v-library">
+      <div class="wrap">
+        <div class="head">
+          <div><div class="lbl">Archive</div><h1>作品库</h1>
+            <p>你上传过的照片，点击可回看解码结果。</p></div>
+        </div>
+        <div class="panel"><div class="pb">
+          <div class="grid g3">
+            <div class="field"><label class="f">目标、文件名或备注</label><input id="libSearch" placeholder="M42 / 猎户座 / 文件名"></div>
+            <div class="field"><label class="f">解码状态</label><select id="libStatus"><option value="">全部</option><option value="solved">已解算</option><option value="unsolved">未解算</option><option value="processing">处理中</option><option value="error">处理未完成</option></select></div>
+            <div class="field"><label class="f">器材名称包含</label><input id="libInstrument" placeholder="如 Seestar"></div>
+            <div class="field"><label class="f">拍摄日期起（无元数据时按上传日）</label><input id="libFrom" type="date"></div>
+            <div class="field"><label class="f">拍摄日期止</label><input id="libTo" type="date"></div>
+            <div class="row"><button class="btn" id="btnLibFilter">筛选</button><button class="btn ghost" id="btnLibReset">清空</button></div>
+          </div>
+        </div></div>
+        <div class="row" style="margin-bottom:12px"><button class="btn" id="btnCompare" disabled>比较所选照片</button><span class="small muted" id="compareCount">选择两张照片进行对比</span><button class="btn ghost sm" id="btnCompareClear">清空对比</button></div>
+        <div id="compareArea"></div>
+        <div class="cards" id="libCards"></div>
+        <div class="row" style="margin-top:14px"><span class="small muted" id="libTotal"></span><span class="spacer"></span><button class="btn sm" id="libPrev">上一页</button><button class="btn sm" id="libNext">下一页</button></div>
+        <div class="panel" id="libEmpty" style="display:none"><div class="pb">
+          <span class="muted">暂无符合条件的作品。可以清空筛选，或到「解码」上传照片。</span></div></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 今晚 -->
+    <section class="view" id="v-tonight">
+      <div class="wrap">
+        <div class="head">
+          <div><div class="lbl">Tonight</div><h1>今晚拍什么</h1>
+            <p>结合天文暗夜窗口、月亮位置、天气与你的历史作品，给出今晚的目标清单和曝光预算。</p></div>
+          <div class="right">
+            <button class="btn" id="btnPlan">重新计算</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><span class="lbl">Observing site</span></div>
+          <div class="pb tight">
+            <div class="row">
+              <div class="field" style="margin:0;width:170px"><label class="f">地点档案</label><select id="pSite"><option value="">当前地点</option></select></div>
+              <div class="field" style="margin:0;width:112px"><label class="f">纬度</label><input id="pLat" type="number" step="0.01"></div>
+              <div class="field" style="margin:0;width:112px"><label class="f">经度</label><input id="pLon" type="number" step="0.01"></div>
+              <div class="field" style="margin:0;width:96px"><label class="f">波特尔</label><input id="pBortle" type="number" min="1" max="9"></div>
+              <div class="field" style="margin:0;width:170px"><label class="f">器材</label><select id="pEquip"></select></div>
+              <div class="field" style="margin:0;width:110px"><label class="f">单帧秒数</label><input id="pExpo" type="number" value="30"></div>
+              <div class="field" style="margin:0;width:100px"><label class="f">帧数/滤镜</label><input id="pCount" type="number" value="20"></div>
+              <div class="field" style="margin:0;width:110px"><label class="f">滤镜（逗号分隔）</label><input id="pFilters" value="L"></div>
+              <div class="field" style="margin:0;width:96px"><label class="f">转向秒</label><input id="pSlew" type="number" value="60"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel"><div class="ph"><span class="lbl">My plans</span><h3>收藏与拍摄计划</h3><a class="btn sm right" href="/api/plans/export" download>导出 CSV</a></div>
+          <div class="pb"><div class="row" style="margin-bottom:12px">
+            <input id="savedTarget" placeholder="目标编号或中文名，如 M42" style="flex:1">
+            <button class="btn" id="btnAddPlan">添加计划</button>
+            <select id="savedStatus"><option value="">全部状态</option><option value="todo">待拍</option><option value="active">进行中</option><option value="done">已完成</option></select>
+          </div><div id="savedPlans"></div></div>
+        </div>
+        <div id="planArea"></div>
+        <div id="weatherArea" style="margin-top:14px"></div>
+        <div id="messierArea" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 天象 -->
+    <section class="view" id="v-events">
+      <div class="wrap">
+        <div class="head">
+          <div><div class="lbl">Almanac</div><h1>天象日历</h1>
+            <p>流星雨、月相、行星冲日与大距，按日期排序。</p></div>
+        </div>
+        <div id="eventsArea"></div>
+        <div id="planetsArea" style="margin-top:14px"></div>
+        <div id="satArea" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 工具 -->
+    <section class="view" id="v-tools">
+      <div class="wrap">
+        <div class="head">
+          <div><div class="lbl">Instruments</div><h1>观测工具</h1>
+            <p>视场计算、器材对比、观测列表进度。</p></div>
+        </div>
+
+        <div class="grid g2">
+          <div class="panel">
+            <div class="ph"><span class="lbl">Field of view</span><h3>视场计算器</h3></div>
+            <div class="pb">
+              <div class="field"><label class="f">器材预设</label><select id="fovEquip"></select></div>
+              <div class="grid g4">
+                <div class="field"><label class="f">焦距 mm</label><input id="fovFocal" type="number" step="1"></div>
+                <div class="field"><label class="f">靶面宽 mm</label><input id="fovW" type="number" step="0.1"></div>
+                <div class="field"><label class="f">靶面高 mm</label><input id="fovH" type="number" step="0.1"></div>
+                <div class="field"><label class="f">像元 μm</label><input id="fovPixel" type="number" step="0.1"></div>
+              </div>
+              <div class="field"><label class="f">对比目标（可选）</label>
+                <input id="fovTarget" placeholder="如 M42 / M31 / 猎户座大星云"></div>
+              <div id="fovOut"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="ph"><span class="lbl">Night budget</span><h3>曝光预算（StarWhisper 模型）</h3></div>
+            <div class="pb">
+              <div class="hint" style="margin-bottom:12px">
+                单目标 = 滤镜数 × (曝光张数 × 曝光时长 + (张数−1) × 间隔) + 转向开销，
+                一夜容量 = 时间窗总时长 ÷ 单目标。这是<b>几何上界</b>，未计入方位角、月亮规避、天气与转向路径。
+              </div>
+              <div id="budgetOut"></div>
+              <div class="hr"></div>
+              <label class="f">目标表校验（每行：名称, RA, Dec）</label>
+              <textarea id="lintText" rows="5" placeholder="M42, 83.82, -5.39&#10;M31, 10.68, 41.27"></textarea>
+              <div class="row" style="margin-top:9px"><button class="btn" id="btnLint">校验目标表</button></div>
+              <div id="lintOut" style="margin-top:11px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <div class="ph"><span class="lbl">Equipment</span><h3>器材视场对照</h3></div>
+          <div class="pb flush"><div class="scroll"><table id="equipTable"></table></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 日志 -->
+    <section class="view" id="v-log">
+      <div class="wrap">
+        <div class="head">
+          <div><div class="lbl">Logbook</div><h1>观测日志</h1>
+            <p>每次出摊的记录：拍了什么、用了什么、当晚条件如何。</p></div>
+          <div class="right"><button class="btn primary" id="btnAddObs">＋ 新增记录</button></div>
+        </div>
+        <div class="panel"><div class="pb" id="obsList"></div></div>
+      </div>
+    </section>
+
+    <!-- ==================================================== 设置 -->
+    <section class="view" id="v-settings">
+      <div class="wrap">
+        <div class="head">
+          <div><div class="lbl">Configuration</div><h1>设置</h1>
+            <p>账号、观测地点、解算服务与 AI 解读。</p></div>
+        </div>
+        <div class="grid g2">
+          <div>
+            <div class="panel">
+              <div class="ph"><span class="lbl">Account</span><h3>账号</h3></div>
+              <div class="pb">
+                <div class="field"><label class="f">当前用户</label><input id="sUser" disabled></div>
+                <div class="grid g2e">
+                  <div class="field"><label class="f">原密码</label><input id="sOld" type="password"></div>
+                  <div class="field"><label class="f">新密码</label><input id="sNew" type="password"></div>
+                </div>
+                <button class="btn" id="btnPwd">修改密码</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><span class="lbl">Site</span><h3>观测地点</h3></div>
+              <div class="pb">
+                <div class="field"><label class="f">我的地点档案</label><div class="row"><select id="sProfile" style="flex:1"><option value="">新地点</option></select><button class="btn sm" id="btnUseSite">使用选中地点</button></div></div>
+                <div class="field">
+                  <label class="f">搜索地点</label>
+                  <div style="position:relative">
+                    <input id="sPlaceSearch" placeholder="输入城市名，如 广州 / 丽江 / Lijiang" autocomplete="off">
+                    <div class="suggest" id="placeSuggest" style="display:none"></div>
+                  </div>
+                  <div class="row" style="margin-top:8px">
+                    <button class="btn sm" id="btnLocate">📍 使用浏览器定位</button>
+                    <span class="small muted" id="placeHint">也可以直接改下面的经纬度</span>
+                  </div>
+                  <div class="row" id="placePopular" style="margin-top:8px;gap:5px"></div>
+                </div>
+                <div class="grid g2e">
+                  <div class="field"><label class="f">纬度</label><input id="sLat" type="number" step="0.0001"></div>
+                  <div class="field"><label class="f">经度</label><input id="sLon" type="number" step="0.0001"></div>
+                </div>
+                <div class="grid g2e">
+                  <div class="field"><label class="f">地点名</label><input id="sSiteName"></div>
+                  <div class="field"><label class="f">波特尔等级 1-9</label><input id="sBortle" type="number" min="1" max="9"></div>
+                </div>
+                <div class="hint" style="margin-bottom:12px">
+                  地点只影响星图的当地地平线、今晚计划的可见性与天气查询；
+                  它<b>不会</b>自动跟随你的位置变化，每次出摊换地方记得回来改一下。
+                </div>
+                <button class="btn primary" id="btnSaveSite">保存并使用地点</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="ph"><span class="lbl">My equipment</span><h3>设备档案</h3></div>
+              <div class="pb">
+                <div class="field"><label class="f">我的设备</label><div class="row"><select id="eProfile" style="flex:1"><option value="">新设备</option></select><button class="btn sm" id="btnUseEquip">使用选中设备</button></div></div>
+                <div class="field"><label class="f">从内置预设复制参数</label><select id="ePreset"></select></div>
+                <div class="field"><label class="f">设备名称</label><input id="eName" placeholder="例如：我的 S50"></div>
+                <div class="grid g3">
+                  <div class="field"><label class="f">焦距 mm</label><input id="eFocal" type="number" min="1"></div>
+                  <div class="field"><label class="f">口径 mm</label><input id="eAperture" type="number" min="1"></div>
+                  <div class="field"><label class="f">像元 μm</label><input id="ePixel" type="number" min="0.1" step="0.1"></div>
+                  <div class="field"><label class="f">靶面宽 mm</label><input id="eWidth" type="number" min="0.1" step="0.1"></div>
+                  <div class="field"><label class="f">靶面高 mm</label><input id="eHeight" type="number" min="0.1" step="0.1"></div>
+                  <div class="field"><label class="f">单帧秒数</label><input id="eExposure" type="number" value="30" min="0.01" step="0.01"></div>
+                  <div class="field"><label class="f">帧数/滤镜</label><input id="eCount" type="number" value="20" min="1"></div>
+                  <div class="field"><label class="f">滤镜，逗号分隔</label><input id="eFilters" value="L"></div>
+                </div>
+                <button class="btn primary" id="btnSaveEquip">保存并使用设备</button>
+              </div>
+            </div>
+            <div class="panel" id="adminPanel">
+              <div class="ph"><span class="lbl">Admin</span><h3>管理员设置</h3></div>
+              <div class="pb">
+                <div class="hint" id="nonAdminHint" style="display:none">只有管理员可以修改这些设置。</div>
+                <div id="adminFields">
+                  <div class="field"><label class="f">站点名称</label><input id="sSite"></div>
+                  <div class="field">
+                    <label class="f">astrometry.net API Key</label>
+                    <input id="sAnet" placeholder="留空则只使用本地星图匹配">
+                    <div class="keyrow" id="anetStatus"></div>
+                    <div class="small dim" style="margin-top:4px">免费申请：nova.astrometry.net → 登录 → My Profile → API key</div>
+                  </div>
+                  <div class="field"><label class="f">astrometry.net API 地址</label><input id="sAnetUrl"></div>
+                  <div class="hr"></div>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:11px">
+                    <input type="checkbox" id="sLlmOn" style="width:auto"> 启用 AI 解读</label>
+                  <div class="field"><label class="f">接口地址</label><input id="sLlmUrl" placeholder="https://api.deepseek.com/v1"></div>
+                  <div class="field"><label class="f">API Key</label><input id="sLlmKey" type="password">
+                    <div class="keyrow" id="llmStatus"></div></div>
+                  <div class="field"><label class="f">模型名</label><input id="sLlmModel" placeholder="deepseek-chat"></div>
+                  <div class="hr"></div>
+                  <div class="field">
+                    <label class="f">StarWhisper 仓库路径</label>
+                    <input id="sSwRoot" placeholder="留空则自动查找同级的 StarWhisper-main">
+                    <div class="keyrow" id="swStatus"></div>
+                    <div class="small dim" style="margin-top:4px">
+                      「曝光预算」与「目标表校验」用的夜计划模型来自 StarWhisper 技能包。
+                      指向仓库根目录（含 <code>skills/starwhisper-night-plan</code>）后改由官方脚本计算；
+                      找不到时自动回退到内置实现，两者结果逐位一致。
+                    </div>
+                  </div>
+                  <div class="hr"></div>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:11px">
+                    <input type="checkbox" id="sOpenReg" style="width:auto"> 允许自由注册</label>
+                  <div class="field"><label class="f">邀请码</label><input id="sInvite"></div>
+                  <div class="field"><label class="f">最大用户数</label><input id="sMaxUsers" type="number" min="1" max="200"></div>
+                  <button class="btn primary" id="btnSaveAdmin">保存设置</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><span class="lbl">About</span><h3>关于</h3></div>
+              <div class="pb">
+                <p class="small muted" style="margin:0 0 10px">
+                  星镜使用本地星表（Gaia 深星表 + HYG 亮星表 + OpenNGC）做板解算与标注，
+                  所有天文数值都直接来自星表与天文算法；AI 只负责把数据讲成人话。</p>
+                <div class="kv" id="aboutKv"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============================================================== modals -->
+<div class="modal" id="authModal">
+  <div class="box">
+    <h3 id="authTitle">登录星镜</h3>
+    <div id="authSetupHint" class="hint" style="display:none">
+      这是第一次启动，请创建管理员账号，之后其他使用者可用邀请码注册。</div>
+    <div class="field"><label class="f">用户名</label><input id="aUser" autocomplete="username"></div>
+    <div class="field"><label class="f">密码</label><input id="aPass" type="password" autocomplete="current-password"></div>
+    <div class="field" id="aInviteWrap" style="display:none"><label class="f">邀请码</label><input id="aInvite"></div>
+    <div class="row">
+      <button class="btn primary" id="btnAuth">确定</button>
+      <button class="btn ghost" id="btnSwitch">没有账号？去注册</button>
+    </div>
+    <p class="small muted" id="authMsg" style="margin-bottom:0"></p>
+  </div>
+</div>
+
+<div class="modal" id="obsModal">
+  <div class="box">
+    <h3 id="oModalTitle">新增观测记录</h3>
+    <p class="small muted" id="oLinked"></p>
+    <div class="field"><label class="f">标题</label><input id="oTitle" placeholder="例如：M42 第二次出摊"></div>
+    <div class="grid g2e">
+      <div class="field"><label class="f">日期</label><input id="oDate" type="date"></div>
+      <div class="field"><label class="f">目标</label><input id="oObj" placeholder="M42 / 猎户座大星云"></div>
+    </div>
+    <div class="grid g2e">
+      <div class="field"><label class="f">地点</label><input id="oLoc" placeholder="例如：郊区楼顶"></div>
+      <div class="field"><label class="f">器材</label><input id="oInst" placeholder="例如：Seestar S50"></div>
+    </div>
+    <div class="field"><label class="f">备注</label><textarea id="oNotes" rows="3" placeholder="云量、透明度、遇到的问题……"></textarea></div>
+    <div class="field"><label class="f">评分 0–5（0 为未评分）</label><input id="oRating" type="number" min="0" max="5" value="0"></div>
+    <label id="oCompleteWrap" style="display:none;margin-bottom:12px"><input type="checkbox" id="oCompletePlan"> 同时将关联拍摄计划标记为已完成</label>
+    <div class="row"><button class="btn primary" id="btnSaveObs">保存</button>
+      <button class="btn ghost" id="btnCancelObs">取消</button></div>
+  </div>
+</div>
+
+<div class="modal" id="planModal"><div class="box">
+  <h3 id="pmTitle">保存拍摄计划</h3>
+  <div class="field"><label class="f">目标</label><input id="pmTarget" placeholder="M42 / NGC 7000"><div class="small muted" id="pmSuggest"></div></div>
+  <div class="grid g2e"><div class="field"><label class="f">计划日期（留空为收藏）</label><input id="pmDate" type="date"></div>
+    <div class="field"><label class="f">状态</label><select id="pmStatus"><option value="todo">待拍</option><option value="active">进行中</option><option value="done">已完成</option></select></div></div>
+  <p class="hint" id="pmContext"></p>
+  <div class="field"><label class="f">备注</label><textarea id="pmNotes" rows="3"></textarea></div>
+  <div class="row"><button class="btn primary" id="btnSavePlan">保存</button><button class="btn ghost" id="btnCancelPlan">取消</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/skymap.js?v=3"></script>
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>

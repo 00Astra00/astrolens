@@ -1,0 +1,4 @@
+﻿PowerShell
+
+cd "D:\星镜\astrolens"
+.\.venv\Scripts\python.exe run.py

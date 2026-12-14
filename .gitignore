@@ -1,0 +1,13 @@
+﻿# 运行环境
+.venv/
+__pycache__/
+*.py[cod]
+
+# 运行期数据（数据库、上传图片、星表缓存、日志、本地配置与密钥）
+data/
+logs/
+
+# 系统文件
+desktop.ini
+Thumbs.db
+.DS_Store

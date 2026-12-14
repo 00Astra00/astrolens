@@ -1,0 +1,14 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+jinja2>=3.1
+pillow>=10.4
+numpy>=1.26,<3
+scipy>=1.13
+astropy>=6.1
+httpx>=0.27
+sgp4>=2.23
+
+# 仅测试用：给 check_frontend.py 提供一个真正的 JS 引擎，用来在没有浏览器的
+# 机器上解析并执行 app.js / skymap.js。缺了它前端检查会跳过「实跑」部分。
+quickjs>=1.19
